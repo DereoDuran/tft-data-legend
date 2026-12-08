@@ -1,0 +1,101 @@
+/*
+  Dark only, by design (no light mode). Colors come from the brand files in
+  src/static/brand/. The full design system is a later task (TFT-38).
+  --series-1 and --series-1-muted were checked for contrast and lightness
+  against --surface-page.
+*/
+:root {
+  color-scheme: dark;
+  --surface-page: #15131c;
+  --surface-1: #1d1a26;
+  --text-primary: #f2ece1;
+  --text-secondary: #a39db0;
+  --accent: #97e5d6;
+  --series-1: #2ba596;
+  --series-1-muted: #1e5e55;
+  --grid: #2a2733;
+  --axis: #4a4656;
+  --border: rgba(255, 255, 255, 0.1);
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --width: 960px;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--surface-page); }
+
+body {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+h1, h2, h3 { line-height: 1.25; font-weight: 650; }
+h1 { font-size: 2rem; margin: 0 0 1rem; }
+h2 { font-size: 1.25rem; margin: 2.5rem 0 0.75rem; }
+
+.wrap { max-width: var(--width); margin: 0 auto; padding-inline: 1.25rem; }
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.site-header .brand img { display: block; height: 28px; width: auto; }
+.site-header nav { display: flex; gap: 1.25rem; }
+.site-header nav a { color: var(--text-secondary); text-decoration: none; }
+.site-header nav a:hover, .site-header nav a[aria-current="page"] { color: var(--text-primary); }
+
+main { padding-block: 2.5rem 4rem; }
+
+.lede { font-size: 1.125rem; color: var(--text-secondary); max-width: 40rem; }
+.muted { color: var(--text-secondary); }
+.small { font-size: 0.875rem; }
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: 1.5rem 2.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1rem; }
+.site-footer nav a { color: var(--text-secondary); }
+.site-footer .legal { font-size: 0.75rem; max-width: 46rem; margin: 0; }
+
+/* Stat tiles */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 2rem 0; }
+.kpi { border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; }
+.kpi .label { color: var(--text-secondary); font-size: 0.875rem; margin: 0; }
+.kpi .value { font-size: 1.5rem; font-weight: 600; margin: 0.25rem 0 0; }
+
+/* Charts */
+.chart { margin: 0.5rem 0; min-height: 120px; }
+.chart figure, .chart svg { margin: 0; max-width: 100%; }
+.chart svg { --plot-background: var(--surface-1); overflow: visible; }
+.caption { color: var(--text-secondary); font-size: 0.875rem; margin: 0.25rem 0 0; }
+
+/* Tables */
+details { margin-top: 2.5rem; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1.25rem; }
+summary { cursor: pointer; color: var(--text-secondary); }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.9375rem; }
+th, td { text-align: left; padding: 0.375rem 0.75rem 0.375rem 0; border-bottom: 1px solid var(--grid); }
+th { color: var(--text-secondary); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.note {
+  border-left: 2px solid var(--series-1);
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: var(--text-secondary);
+  max-width: 46rem;
+}
+
+.prose { max-width: 42rem; }

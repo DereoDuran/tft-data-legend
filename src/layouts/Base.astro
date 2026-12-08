@@ -1,0 +1,66 @@
+---
+import "../styles/global.css";
+import logo from "../static/brand/logo-horizontal.svg?url";
+import iconSvg from "../static/brand/icon.svg?url";
+import faviconIco from "../static/brand/favicon.ico?url";
+import appleIcon from "../static/brand/icon-180.png?url";
+import socialPreview from "../static/brand/social-preview.png?url";
+import { url } from "../utils/url";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = "Data that makes you think, not data that thinks for you." } = Astro.props;
+const fullTitle = title ? `${title} · TFT Data Legend` : "TFT Data Legend";
+const ogImage = new URL(socialPreview, Astro.site).href;
+const here = Astro.url.pathname;
+const nav = [{ href: url("data/"), label: "Data" }];
+const repo = "https://github.com/DereoDuran/tft-data-legend";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#15131c" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={faviconIco} sizes="any" />
+    <link rel="icon" href={iconSvg} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={appleIcon} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="site-header wrap">
+      <a href={url()} class="brand"><img src={logo} alt="TFT Data Legend" /></a>
+      <nav aria-label="Main">
+        {nav.map((item) => (
+          <a href={item.href} aria-current={here === item.href ? "page" : undefined}>{item.label}</a>
+        ))}
+      </nav>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer wrap">
+      <nav aria-label="Footer">
+        <a href={url("data/")}>Data</a>
+        <a href={url("terms/")}>Terms of Use</a>
+        <a href={url("privacy/")}>Privacy Policy</a>
+        <a href={repo}>GitHub</a>
+      </nav>
+      <p class="legal">
+        TFT Data Legend isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or
+        anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
+        properties are trademarks or registered trademarks of Riot Games, Inc.
+      </p>
+    </footer>
+  </body>
+</html>
