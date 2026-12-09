@@ -1,0 +1,169 @@
+---
+/**
+ * The charts of the Collab analysis. Renders nothing: its script draws into the
+ * ChartBlocks of src/pages/analyses/collab-band.mdx (ids "band-chart" and "bands-chart").
+ */
+---
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import { champs, champ, costBand, mostBump, leastBump, bands, mostBuilt, leastBuilt, names, signed, times, type Champ, type Band } from "./numbers";
+  import { count, pct } from "../../utils/analysis";
+  import { mount, base, tip, gridY, axisX, axisY, type Theme } from "../../utils/plot-theme";
+
+  const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const fill = (c: Champ) => token(costBand(c.cost).color);
+
+  /** [lo, hi] padded and rounded out to the step. */
+  function domain(values: number[], pad: number, step: number): [number, number] {
+    return [Math.floor((Math.min(...values) - pad) / step) * step, Math.ceil((Math.max(...values) + pad) / step) * step];
+  }
+  function ticks([lo, hi]: [number, number], step: number) {
+    const out: number[] = [];
+    for (let i = Math.ceil(lo / step - 1e-9); i * step <= hi + 1e-9; i++) out.push(Number((i * step).toFixed(6)));
+    return out;
+  }
+
+  function champTip(c: Champ) {
+    return [
+      `${c.champion} (${c.cost}-cost, in ${c.bands} of the 40 bands)`,
+      `Played on ${pct(c.play_out, 1)} of boards out of the band, ${pct(c.play_in, 1)} in it (${times(c.ratio)})`,
+      `Avg placement ${c.avg_placement_out.toFixed(2)} out, ${c.avg_placement_in.toFixed(2)} in (${signed(c.change)}, 95% interval ${signed(c.low)} to ${signed(c.high)})`,
+      `On the 1st place board ${times(c.firstRatio)} as often in the band, on the 8th ${times(c.eighthRatio)}`,
+      `${count(c.boards_out)} boards out, ${count(c.boards_in)} in`,
+    ].join("\n");
+  }
+
+  // Named dots: offset in px and anchor. Wide screens get all of them, narrow ones the first group.
+  const LABELS: [string, number, number, "start" | "middle" | "end", boolean][] = [
+    [mostBump.champion, 0, -14, "middle", true],
+    [leastBump.champion, -16, 0, "end", true],
+    ["Syndra", 10, 0, "start", true],
+    ["Xayah", 11, 3, "start", true],
+    ["Yunara", 11, -3, "start", false],
+    ["Varus", -10, 4, "end", false],
+    ["Senna", -10, 4, "end", false],
+    ["Ezreal", 11, 0, "start", false],
+    ["Illaoi", 0, -12, "middle", false],
+    ["Zoe", 0, -12, "middle", false],
+    ["Draven", 10, 0, "start", false],
+    ["Gragas", 0, 15, "middle", false],
+    ["Rell", -4, 15, "end", false],
+    ["Vi", 4, 15, "start", false],
+    ["Mel", 0, 16, "middle", false],
+  ];
+
+  function bandChart(width: number, t: Theme) {
+    const narrow = width < 560;
+    const accent = token("--accent");
+    // Starts just left of 1.0x (no champion is played less), padded to 0.05 on the change.
+    const xDomain: [number, number] = [0.96, Math.ceil((Math.max(...champs.map((c) => c.ratio)) + 0.03) * 10) / 10];
+    const yDomain = domain([0, ...champs.flatMap((c) => [c.low, c.high])], 0.01, 0.05);
+    const pair = [mostBump, leastBump];
+    const r = narrow ? 4 : 5.5; // one size for every dot: the size carried no legend (review, point 9)
+    const labels = LABELS.filter(([, , , , always]) => !narrow || always).map(([name, dx, dy, textAnchor]) =>
+      Plot.text([champ(name)], {
+        x: "ratio", y: "change", text: "champion", dx, dy, textAnchor,
+        fill: pair.some((p) => p.champion === name) ? accent : t.text,
+        fontSize: narrow ? 11 : 13, fontWeight: 500,
+        stroke: t.surface, strokeWidth: 3, paintOrder: "stroke",
+      }),
+    );
+    return Plot.plot({
+      ...base(t),
+      width,
+      height: Math.round(Math.min(600, Math.max(380, width * 0.66))),
+      marginLeft: 60, marginRight: 24, marginTop: 16, marginBottom: 44,
+      x: { domain: xDomain },
+      y: { domain: yDomain },
+      color: { type: "identity" },
+      marks: [
+        Plot.gridX({ stroke: t.grid, strokeOpacity: 1, ticks: ticks(xDomain, narrow ? 0.2 : 0.1) }),
+        gridY(t, { ticks: ticks(yDomain, 0.1) }),
+        Plot.ruleX([1], { stroke: t.axis, strokeWidth: 1.5 }),
+        Plot.ruleY([0], { stroke: t.axis, strokeWidth: 1.5 }),
+        axisX(t, {
+          ticks: ticks(xDomain, narrow ? 0.2 : 0.1), tickFormat: (v: number) => `${v.toFixed(1)}×`,
+          label: "How much more often it’s played in the band", labelAnchor: "center", labelArrow: "none", labelOffset: 36,
+        }),
+        axisY(t, {
+          ticks: ticks(yDomain, 0.1), tickFormat: (v: number) => (Math.abs(v) < 1e-9 ? "0" : signed(v, 1)),
+          label: "Avg placement change (up = worse)", labelAnchor: "center", labelArrow: "none", labelOffset: 48,
+        }),
+        Plot.text([{ x: xDomain[1], y: 0 }], {
+          x: "x", y: "y", text: () => "same avg placement", textAnchor: "end", dx: -6, dy: 10,
+          fill: t.axis, fontSize: narrow ? 9 : 11, fontWeight: 500,
+        }),
+        Plot.text([{ x: 1, y: yDomain[1] }], {
+          x: "x", y: "y", text: () => "played the same", textAnchor: "start", dx: 6, dy: 8,
+          fill: t.axis, fontSize: narrow ? 9 : 11, fontWeight: 500,
+        }),
+        Plot.ruleX(champs, { x: "ratio", y1: "low", y2: "high", stroke: t.axis, strokeWidth: 1 }),
+        Plot.dot(champs, {
+          x: "ratio", y: "change", r, fill, stroke: t.surface, strokeWidth: 1,
+          title: champTip, tip: tip(t),
+        }),
+        Plot.dot(pair, { x: "ratio", y: "change", r, fill, stroke: accent, strokeWidth: 2 }),
+        ...labels,
+      ],
+    });
+  }
+
+  function bandTip(b: Band) {
+    return [
+      `Band ${b.band}: ${names(b.champions)}`,
+      `3+ Collab on ${pct(b.collab3_rate, 1)} of boards when drawn, natural fit ${pct(b.natural_fit, 2)}`,
+      `Winner with 3+ Collab in ${pct(b.winner_collab3_rate, 1)} of games, avg placement of 3+ boards ${b.collab3_avg_placement.toFixed(2)}`,
+      `Sona on ${pct(b.sona_rate, 1)} of boards, about ${count(Math.round(b.games))} games`,
+    ].join("\n");
+  }
+
+  function bandsChart(width: number, t: Theme) {
+    const narrow = width < 560;
+    const accent = token("--accent");
+    const nat = (b: Band) => b.natural_fit * 100;
+    const built = (b: Band) => b.collab3_rate * 100;
+    const xDomain: [number, number] = [0, Math.ceil((Math.max(...bands.map(nat)) + 0.05) * 10) / 10];
+    const yDomain = domain(bands.map(built), 0.3, 1);
+    // Only the most and the least built are named, and the subtitle says so (review, point 9).
+    const named: [Band, number, number, "start" | "end"][] = [
+      [mostBuilt, 10, 0, "start"],
+      [leastBuilt, 10, 0, "start"],
+    ];
+    return Plot.plot({
+      ...base(t),
+      width,
+      height: Math.round(Math.min(460, Math.max(320, width * 0.5))),
+      marginLeft: 52, marginRight: 24, marginTop: 12, marginBottom: 44,
+      x: { domain: xDomain },
+      y: { domain: yDomain },
+      marks: [
+        Plot.gridX({ stroke: t.grid, strokeOpacity: 1, ticks: ticks(xDomain, narrow ? 0.2 : 0.1) }),
+        gridY(t, { ticks: ticks(yDomain, 1) }),
+        axisX(t, {
+          ticks: ticks(xDomain, narrow ? 0.2 : 0.1), tickFormat: (v: number) => `${v.toFixed(1)}%`,
+          label: narrow ? "Natural fit, 3+ Collab if drawn" : "Boards with 3+ Collab if it had been drawn (natural fit), counting Sona",
+          labelAnchor: "center", labelArrow: "none", labelOffset: 36,
+        }),
+        axisY(t, {
+          ticks: ticks(yDomain, 1), tickFormat: (v: number) => `${v}%`,
+          label: narrow ? "3+ Collab when drawn" : "Boards with 3+ Collab when drawn, counting Sona", labelAnchor: "center", labelArrow: "none", labelOffset: 40,
+        }),
+        Plot.dot(bands, {
+          x: nat, y: built, r: narrow ? 4 : 5, fill: t.series[0], stroke: t.surface, strokeWidth: 1,
+          title: bandTip, tip: tip(t),
+        }),
+        Plot.dot(named.map(([b]) => b), { x: nat, y: built, r: narrow ? 4 : 5, fill: t.series[0], stroke: accent, strokeWidth: 2 }),
+        ...(narrow ? [] : named.map(([b, dx, dy, textAnchor]) =>
+          Plot.text([b], {
+            x: nat, y: built, text: (d: Band) => names(d.champions), dx, dy, textAnchor,
+            fill: t.text, fontSize: 12, fontWeight: 500, stroke: t.surface, strokeWidth: 3, paintOrder: "stroke",
+          }),
+        )),
+      ],
+    });
+  }
+
+  mount("band-chart", bandChart);
+  mount("bands-chart", bandsChart);
+</script>

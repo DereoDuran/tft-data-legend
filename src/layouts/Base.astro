@@ -16,7 +16,10 @@ const { title, description = "Data that makes you think, not data that thinks fo
 const fullTitle = title ? `${title} · TFT Data Legend` : "TFT Data Legend";
 const ogImage = new URL(socialPreview, Astro.site).href;
 const here = Astro.url.pathname;
-const nav = [{ href: url("data/"), label: "Data" }];
+const nav = [
+  { href: url("analyses/"), label: "Analyses" },
+  { href: url("data/"), label: "Data" },
+];
 const repo = "https://github.com/DereoDuran/tft-data-legend";
 ---
 
@@ -44,7 +47,7 @@ const repo = "https://github.com/DereoDuran/tft-data-legend";
       <a href={url()} class="brand"><img src={logo} alt="TFT Data Legend" /></a>
       <nav aria-label="Main">
         {nav.map((item) => (
-          <a href={item.href} aria-current={here === item.href ? "page" : undefined}>{item.label}</a>
+          <a href={item.href} aria-current={here.startsWith(item.href) ? "page" : undefined}>{item.label}</a>
         ))}
       </nav>
     </header>
@@ -53,6 +56,7 @@ const repo = "https://github.com/DereoDuran/tft-data-legend";
     </main>
     <footer class="site-footer wrap">
       <nav aria-label="Footer">
+        <a href={url("analyses/")}>Analyses</a>
         <a href={url("data/")}>Data</a>
         <a href={url("terms/")}>Terms of Use</a>
         <a href={url("privacy/")}>Privacy Policy</a>

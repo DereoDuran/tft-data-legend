@@ -1,0 +1,92 @@
+---
+/**
+ * The analysis mold (TFT-40): the layout of every page in src/pages/analyses/*.mdx.
+ * The page brings its text, cards and charts. This layout adds the header and, when
+ * the frontmatter names a data file, closes with "The data": how the sample was made
+ * and a link to the raw file. Start a new analysis from src/pages/analyses/_template.mdx.
+ *
+ * Frontmatter:
+ *   title        the h1, and the browser title
+ *   lede         one line under the title
+ *   description  for link previews (defaults to the lede)
+ *   data         the aggregate in data/, without .json (optional)
+ *   status       "draft" shows a Draft tag; "published" hides it
+ *   date         "YYYY-MM-DD", when the analysis was written
+ */
+import Base from "./Base.astro";
+import { url } from "../utils/url";
+import { dataset } from "../utils/datasets";
+import { dateTime, longDate } from "../utils/analysis";
+
+const { frontmatter } = Astro.props;
+const { title, lede, description, data, status, date } = frontmatter;
+const ds = data ? dataset(data) : undefined;
+const rawFile = `https://github.com/DereoDuran/tft-data-legend/blob/main/data/${data}.json`;
+---
+
+<Base title={title} description={description ?? lede}>
+  <article>
+    <header class="analysis-head">
+      <p class="analysis-meta">
+        <a href={url("analyses/")}>Analyses</a>
+        {date && <span>{longDate(date)}</span>}
+        {status === "draft" && <span class="analysis-tag">Draft</span>}
+      </p>
+      <h1>{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+    </header>
+
+    <div class="analysis-body">
+      <slot />
+    </div>
+
+    {ds && (
+      <section class="analysis-data" aria-labelledby="the-data">
+        <h2 id="the-data">The data</h2>
+        <p>{ds.source.sampling}</p>
+        <p class="small">
+          Raw file: <a href={rawFile}>data/{data}.json</a>, generated {dateTime(ds.generated_at)}. More on the
+          collection on <a href={url("data/")}>the data page</a>.
+        </p>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .analysis-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+  .analysis-meta a { color: var(--text-secondary); }
+  .analysis-tag {
+    padding: 0 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+  .analysis-head .lede { margin-bottom: 0; }
+
+  /* Text keeps a readable width; cards and charts take the full width. */
+  .analysis-body > :global(p),
+  .analysis-body > :global(ul),
+  .analysis-body > :global(ol) { max-width: 42rem; }
+  .analysis-body > :global(ul) > :global(li),
+  .analysis-body > :global(ol) > :global(li) { margin-bottom: 0.6rem; }
+  .analysis-body > :global(.note) { margin: 2rem 0; }
+
+  .analysis-data {
+    margin-top: 3rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .analysis-data p { max-width: 46rem; }
+</style>

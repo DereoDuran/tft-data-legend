@@ -1,0 +1,61 @@
+---
+title: "What the analysis found, in one line"
+lede: "Set, patch, queue and window, in one line."
+description: "One or two sentences for link previews."
+layout: ../../layouts/Analysis.astro
+data: slug
+status: draft
+date: "YYYY-MM-DD"
+---
+
+{/*
+  The analysis mold (TFT-40). Copy this file to src/pages/analyses/<slug>.mdx (files that
+  start with _ are not published) and keep this order:
+
+  1. The main chart, in a ChartBlock, with its table view and what it doesn't show.
+  2. What stands out, up to four Stat cards.
+  3. The text, why the question matters and how to read the number.
+  4. More charts, only if they earn their place.
+  5. A Note with how the sample was made and what was left out.
+  6. How we got here, the questions in order and the notebook.
+
+  The layout adds the header and closes the page with "The data" (sampling and raw file).
+  No number is typed by hand. The aggregate is data/<slug>.json, written by the export
+  scripts, and the numbers and charts of the analysis live in src/analyses/<slug>/
+  (numbers.ts reads the file, Charts.astro draws into the ChartBlocks by id).
+  For a full example, see final-duel.mdx and src/analyses/final-duel/.
+*/}
+
+import Stat from "../../components/Stat.astro";
+import ChartBlock from "../../components/ChartBlock.astro";
+import Note from "../../components/Note.astro";
+import DataTable from "../../components/DataTable.astro";
+import Charts from "../../analyses/slug/Charts.astro";
+import { rows, columns, legend } from "../../analyses/slug/numbers";
+
+<Charts />
+
+<ChartBlock id="main-chart" title="What the chart shows" subtitle="Unit and sample, in one line" legend={legend} description="What kind of chart it is, for screen readers.">
+  <DataTable rows={rows} columns={columns} />
+  <Fragment slot="caveat">what the number can't tell you.</Fragment>
+</ChartBlock>
+
+## What stands out
+
+<div class="stats">
+  <Stat label="Who or what" value="60%" context="what the value means, in a few words" />
+</div>
+
+## The question
+
+Why it matters and how to read the number.
+
+<Note label="How the sample was made">Games, window, filters and what was left out.</Note>
+
+## How we got here
+
+1. **The first question?** What it turned up.
+
+### Notebook
+
+- What was tried, what went wrong and what changed.

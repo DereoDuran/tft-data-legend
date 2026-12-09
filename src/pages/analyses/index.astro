@@ -1,0 +1,64 @@
+---
+import Base from "../../layouts/Base.astro";
+import { url } from "../../utils/url";
+import { longDate } from "../../utils/analysis";
+
+interface Frontmatter {
+  title: string;
+  lede?: string;
+  status?: string;
+  date?: string;
+}
+
+// Every analysis in this folder, newest first. Files starting with _ (the template) stay out.
+const pages = import.meta.glob<{ frontmatter: Frontmatter }>(["./*.mdx", "!./_*.mdx"], { eager: true });
+const analyses = Object.entries(pages)
+  .map(([file, page]) => ({ slug: file.slice(2, -4), ...page.frontmatter }))
+  .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+---
+
+<Base title="Analyses" description="Analyses of TFT match data, each with what its numbers can't tell you and the questions that led to it.">
+  <h1>Analyses</h1>
+  <p class="lede">
+    Each analysis starts from one question about the game, shows what the numbers say and what they can't, and ends
+    with the questions and the notebook that led to it.
+  </p>
+  <ul class="analysis-list">
+    {analyses.map((a) => (
+      <li>
+        <a href={url(`analyses/${a.slug}/`)}>
+          <h2>{a.title}</h2>
+          {a.lede && <p class="muted">{a.lede}</p>}
+          <p class="small muted">
+            {a.date && longDate(a.date)}
+            {a.status === "draft" && <span class="analysis-tag">Draft</span>}
+          </p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .analysis-list { display: grid; gap: 1rem; margin: 2rem 0; padding: 0; list-style: none; }
+  .analysis-list a {
+    display: block;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .analysis-list a:hover { border-color: var(--axis); }
+  .analysis-list h2 { margin: 0 0 0.25rem; }
+  .analysis-list p { margin: 0.25rem 0 0; }
+  .analysis-tag {
+    margin-left: 0.75rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.75rem;
+  }
+</style>

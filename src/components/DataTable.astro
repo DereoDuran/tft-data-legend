@@ -1,0 +1,42 @@
+---
+/**
+ * A table from rows and a list of columns, for the table view of a ChartBlock.
+ * Each column reads `key` from the row, or shows what `format(value, row)` returns.
+ * Number columns (`num: true`) align right with tabular figures. Wide tables scroll
+ * sideways on small screens instead of breaking the page.
+ */
+interface Column {
+  key: string;
+  label: string;
+  num?: boolean;
+  format?: (value: any, row: any) => string;
+}
+
+interface Props {
+  rows: Record<string, any>[];
+  columns: Column[];
+}
+
+const { rows, columns } = Astro.props;
+const cell = (c: Column, row: Record<string, any>) => (c.format ? c.format(row[c.key], row) : String(row[c.key]));
+---
+
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>{columns.map((c) => <th scope="col" class={c.num ? "num" : undefined}>{c.label}</th>)}</tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>{columns.map((c) => <td class={c.num ? "num" : undefined}>{cell(c, row)}</td>)}</tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* width 0 with min-width 100%: fills its parent without widening it, so a wide
+     table scrolls inside a ChartBlock (a grid) instead of pushing the page sideways. */
+  .table-scroll { overflow-x: auto; width: 0; min-width: 100%; }
+  .table-scroll table { margin: 0; }
+</style>
