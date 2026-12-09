@@ -1,20 +1,25 @@
 ---
 /**
- * Stat card: a label, one value and an optional line of context.
- * Put the cards inside <div class="stats">. Keep the value short (it does not
+ * Stat: a label, one value and an optional line of context, without a card.
+ * Put them inside <div class="stats">. Keep the value short (it does not
  * wrap) and move the rest to the context line, as in "Dec 8" over "15:11 UTC".
+ * size="hero" is the big number of a page, as in "In numbers" (inside
+ * <div class="stats stats-band">, where the heroes come first).
  */
 interface Props {
   label: string;
   value: string;
   context?: string;
+  size?: "hero";
+  /** A color token from global.css for the value, such as "--series-1". */
+  color?: string;
 }
 
-const { label, value, context } = Astro.props;
+const { label, value, context, size, color } = Astro.props;
 ---
 
-<div class="stat">
+<div class:list={["stat", { "stat-hero": size === "hero" }]}>
   <p class="stat-label">{label}</p>
-  <p class="stat-value">{value}</p>
+  <p class="stat-value" style={color ? `color: var(${color})` : undefined}>{value}</p>
   {context && <p class="stat-context">{context}</p>}
 </div>

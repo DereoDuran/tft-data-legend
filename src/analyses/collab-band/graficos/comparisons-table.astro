@@ -1,0 +1,9 @@
+---
+/** Boards and regulars, in and out of the band: <!-- grafico: comparisons-table --> in texto.md. */
+import DataTable from "../../../components/DataTable.astro";
+import { comparisons, comparisonColumns } from "../numbers";
+---
+
+<div id="comparisons-table">
+  <DataTable rows={comparisons} columns={comparisonColumns} />
+</div>

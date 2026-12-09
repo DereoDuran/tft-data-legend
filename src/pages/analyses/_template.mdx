@@ -9,53 +9,41 @@ date: "YYYY-MM-DD"
 ---
 
 {/*
-  The analysis mold (TFT-40). Copy this file to src/pages/analyses/<slug>.mdx (files that
-  start with _ are not published) and keep this order:
+  The analysis mold (TFT-40), with the text in Markdown (TFT-62). Copy this file to
+  src/pages/analyses/<slug>.mdx (files that start with _ are not published), fill in the
+  frontmatter and put the slug in the AnalysisText line at the end. This file only holds the
+  frontmatter: the page lives in src/analyses/<slug>/, and src/analyses/collab-band/ is a full
+  example.
 
-  1. The main chart, in a ChartBlock, with its table view and what it doesn't show.
-  2. What stands out, up to four Stat cards.
-  3. The text, why the question matters and how to read the number.
-  4. More charts, only if they earn their place.
-  5. A Note with how the sample was made and what was left out.
-  6. How we got here, the questions in order and the notebook.
+  src/analyses/<slug>/
+    texto.md              the words of the page, plain Markdown that opens as a normal note
+    chaves.ts             export const chaves = { key: value }, every {{key}} of the text, formatted
+    graficos/<id>.astro   every <!-- grafico: id --> of the text: a ChartBlock, the Stat cards, a table
+    numbers.ts            reads data/<slug>.json and computes what the page cites
+    Charts.astro          draws with Observable Plot into the ChartBlocks, by id (optional)
+
+  Besides Markdown, texto.md takes three marks:
+    {{key}}                a value from chaves.ts
+    <!-- grafico: id -->   on a line of its own, the component graficos/<id>.astro
+    > [!note] Label        a callout with one paragraph, drawn as a Note with that label
+  Any other HTML comment is a private note and stays out of the page. A key or an id that
+  doesn't exist fails the build with the file, the line and the valid ones (src/utils/texto.ts).
+
+  Keep this order in texto.md:
+    <!-- grafico: main-chart -->         1. the main chart, with its table view and what it doesn't show
+    ## What stands out
+    <!-- grafico: stats -->              2. up to four Stat cards
+    ## The question                      3. why it matters and how to read the number
+                                         4. more charts, only if they earn their place
+    > [!note] How the sample was made    5. games, window, filters and what was left out
+    ## How we got here                   6. the questions in order, as a numbered list,
+    ### Notebook                            then what was tried, what went wrong and what changed
 
   The layout adds the header and closes the page with "The data" (sampling and raw file).
-  No number is typed by hand. The aggregate is data/<slug>.json, written by the export
-  scripts, and the numbers and charts of the analysis live in src/analyses/<slug>/
-  (numbers.ts reads the file, Charts.astro draws into the ChartBlocks by id).
-  For a full example, see final-duel.mdx and src/analyses/final-duel/.
+  No number is typed by hand. The aggregate is data/<slug>.json, written by the export scripts;
+  numbers.ts reads it and chaves.ts formats what the text cites.
 */}
 
-import Stat from "../../components/Stat.astro";
-import ChartBlock from "../../components/ChartBlock.astro";
-import Note from "../../components/Note.astro";
-import DataTable from "../../components/DataTable.astro";
-import Charts from "../../analyses/slug/Charts.astro";
-import { rows, columns, legend } from "../../analyses/slug/numbers";
+import AnalysisText from "../../utils/AnalysisText.astro";
 
-<Charts />
-
-<ChartBlock id="main-chart" title="What the chart shows" subtitle="Unit and sample, in one line" legend={legend} description="What kind of chart it is, for screen readers.">
-  <DataTable rows={rows} columns={columns} />
-  <Fragment slot="caveat">what the number can't tell you.</Fragment>
-</ChartBlock>
-
-## What stands out
-
-<div class="stats">
-  <Stat label="Who or what" value="60%" context="what the value means, in a few words" />
-</div>
-
-## The question
-
-Why it matters and how to read the number.
-
-<Note label="How the sample was made">Games, window, filters and what was left out.</Note>
-
-## How we got here
-
-1. **The first question?** What it turned up.
-
-### Notebook
-
-- What was tried, what went wrong and what changed.
+<AnalysisText slug="slug" />

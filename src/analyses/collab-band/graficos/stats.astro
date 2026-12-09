@@ -1,0 +1,14 @@
+---
+/** The numbers under "In numbers": <!-- grafico: stats --> in texto.md. The two heroes, gold for the boards
+ *  and cyan for the regulars as in the charts, are drawn first; the other two go under them. */
+import Stat from "../../../components/Stat.astro";
+import { pct } from "../../../utils/analysis";
+import { champs, playedMore, leastBump, mostBump, cmpBoards, cmpRegulars, worse, betterClear, bands, meanNatural, meanBuilt, times, signed } from "../numbers";
+---
+
+<div class="stats stats-band">
+  <Stat label="Played more in the band" value={`${playedMore} of ${champs.length}`} context={`champions, from ${times(leastBump.ratio)} as often (${leastBump.champion}) to ${times(mostBump.ratio)} (${mostBump.champion})`} />
+  <Stat label="Boards that play it" size="hero" color="--series-2" value={signed(cmpBoards.change, 3)} context={`avg placement, worse in the band (95% interval ${signed(cmpBoards.low, 3)} to ${signed(cmpBoards.high, 3)}). Worse for ${worse} of ${champs.length} champions, clearly better for ${betterClear === 0 ? "none" : betterClear}`} />
+  <Stat label="Players who already play it" size="hero" color="--series-1" value={signed(cmpRegulars.change, 3)} context={`change in their avg placement when it’s in the band, whatever they play (95% interval ${signed(cmpRegulars.low, 3)} to ${signed(cmpRegulars.high, 3)})`} />
+  <Stat label="Boards with 3+ Collab" value={`${pct(meanNatural, 1)} vs ${pct(meanBuilt, 1)}`} context={`counting Sona, if the band hadn’t been drawn, against when it is, average of the ${bands.length} bands`} />
+</div>

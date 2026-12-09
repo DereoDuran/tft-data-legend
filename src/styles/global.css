@@ -1,11 +1,13 @@
 /*
-  TFT Data Legend theme (TFT-38). Dark only, by design: there is no light mode.
-  Colors and type come from the brand identity (src/static/brand/):
-  Space Grotesk for headings, Inter for everything else, tabular figures for numbers.
+  TFT Data Legend theme. Dark only, by design: there is no light mode.
+  Layout 4 (TFT-63): an editorial page on the Hextech colors. Newsreader for titles,
+  running text and the big numbers; Inter for labels, captions, tables and charts,
+  with tabular figures for numbers. Navy background, gold for what stands out,
+  cyan for the data. No cards: charts are figures with a gold rule on top.
   Fonts are served by the site itself (src/static/fonts/, SIL Open Font License),
   so a page view makes no request to a third party.
-  --series-1 and --series-1-muted were checked for contrast and lightness
-  against --surface-page and --surface-1.
+  Text colors pass WCAG AA on --surface-page; the chart pairs (gold and cyan, the
+  cost ramp) stay apart under protanopia, deuteranopia and tritanopia.
 */
 @font-face {
   font-family: "Inter";
@@ -14,33 +16,48 @@
   font-weight: 100 900;
   src: url("../static/fonts/inter-latin-wght.woff2") format("woff2");
 }
+/* Upright Newsreader with the optical size axis: big titles get the display cut. */
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Newsreader";
   font-style: normal;
   font-display: swap;
-  font-weight: 300 700;
-  src: url("../static/fonts/space-grotesk-latin-wght.woff2") format("woff2");
+  font-weight: 200 800;
+  src: url("../static/fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+}
+/* Italic, weight axis only: it is used for the lede alone. */
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../static/fonts/newsreader-latin-wght-italic.woff2") format("woff2");
 }
 
 :root {
   color-scheme: dark;
 
   /* Surfaces and text */
-  --surface-page: #15131c;
-  --surface-1: #1d1a26;
-  --text-primary: #f2ece1;
-  --text-secondary: #a39db0;
-  --accent: #97e5d6;
-  --grid: #2a2733;
-  --axis: #4a4656;
-  --border: rgba(255, 255, 255, 0.1);
+  --surface-page: #08101e;
+  --surface-1: #0e1829; /* raised: tooltips */
+  --text-primary: #ece6d8;
+  --text-body: #d3d8e2; /* running text */
+  --text-secondary: #96a3ba;
+  --accent: #e2b968; /* gold: what stands out */
+  --grid: #131d33;
+  --axis: #3a4866;
+  --border: #1c2840;
 
-  /* Chart series, validated for color vision deficiency on the dark background */
-  --series-1: #24a596;
-  --series-1-muted: #1e5e55;
-  --series-2: #e07f1c;
+  /* Chart series: 1 is the data (cyan), 2 the highlight (gold) */
+  --series-1: #5ad4dd;
+  --series-1-muted: #2f6f86;
+  --series-2: #e2b968;
   --series-3: #e24b7e;
   --series-4: #9474e6;
+
+  /* Unit cost, cheap to expensive: a cyan ramp, dark to light */
+  --cost-1: #2f6f86;
+  --cost-2: #40b5c6;
+  --cost-3: #e8eef7;
 
   /* Heat scale of the symbol: legends and heat maps, dark to light */
   --heat-0: #1f2430;
@@ -50,12 +67,21 @@
   --heat-4: #2ba596;
   --heat-5: #8fe3d3;
 
+  /* Hexagon texture, only behind "In numbers" */
+  --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0 28 8.08v16.17L14 32.33 0 24.25V8.08ZM14 32.33v16.17' fill='none' stroke='%233a4866' stroke-opacity='.35'/%3E%3C/svg%3E");
+
   /* Type */
   --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-serif);
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; /* read by chart code */
+  --text-size-serif: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem); /* 18px on a phone, 21px on a laptop */
+  --text-size-ui: clamp(0.875rem, 0.82rem + 0.25vw, 0.9375rem); /* 14px to 15px */
 
-  --width: 960px;
+  /* 1180px of content, plus the side padding */
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --width: calc(1180px + 2 * var(--gutter));
+  --measure: 680px; /* running text */
 }
 
 * { box-sizing: border-box; }
@@ -72,139 +98,245 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--accent); text-underline-offset: 3px; }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  color: var(--text-primary);
   text-wrap: balance;
 }
-h1 { font-size: 2rem; margin: 0 0 1rem; }
-h2 { font-size: 1.25rem; margin: 2.5rem 0 0.75rem; }
-h3 { font-size: 1.125rem; margin: 2rem 0 0.5rem; }
+h1 {
+  max-width: 1020px;
+  margin: 0;
+  font-size: clamp(2.5rem, 1.25rem + 4.4vw, 5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: clamp(2.25rem, 1rem + 4vw, 4.5rem) 0 clamp(1.125rem, 0.75rem + 1vw, 1.75rem);
+  font-size: clamp(1.875rem, 1.25rem + 2.5vw, 2.875rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+h3 {
+  margin: 2.5rem 0 1rem;
+  font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
 
-.wrap { max-width: var(--width); margin: 0 auto; padding-inline: 1.25rem; }
+.wrap { max-width: var(--width); margin: 0 auto; padding-inline: var(--gutter); }
 
-.site-header {
+/* Header: the rule runs the full width, the content keeps the page width. */
+.site-header { border-bottom: 1px solid var(--border); }
+.site-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 1.25rem;
-  border-bottom: 1px solid var(--border);
+  padding-block: clamp(1rem, 0.6rem + 1.2vw, 1.375rem);
 }
 .site-header .brand img { display: block; height: 28px; width: auto; }
-.site-header nav { display: flex; gap: 1.25rem; }
-.site-header nav a { color: var(--text-secondary); text-decoration: none; }
-.site-header nav a:hover, .site-header nav a[aria-current="page"] { color: var(--text-primary); }
+.site-header nav { display: flex; gap: clamp(1.125rem, 0.5rem + 2vw, 2rem); font-size: var(--text-size-ui); font-weight: 500; }
+.site-header nav a {
+  padding: 10px 0 6px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.site-header nav a:hover { color: var(--text-primary); }
+.site-header nav a[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--accent); }
 
-main { padding-block: 2.5rem 4rem; }
+main { padding-block: clamp(2.25rem, 1rem + 4.5vw, 5rem) clamp(3.5rem, 2rem + 6vw, 7.5rem); }
 
-.lede { font-size: 1.125rem; color: var(--text-secondary); max-width: 40rem; }
+.lede {
+  max-width: 640px;
+  margin: clamp(1.125rem, 0.75rem + 1.2vw, 2rem) 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.5625rem);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
 .muted { color: var(--text-secondary); }
 .small { font-size: 0.875rem; }
-.prose { max-width: 42rem; }
 
-.site-footer {
-  border-top: 1px solid var(--border);
-  padding-block: 1.5rem 2.5rem;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
+/* Running text: serif, at a readable width. Pages wrap it in .prose; analyses get it from their layout. */
+.prose { max-width: var(--measure); }
+.prose > h1 + p { margin-top: 1.25rem; }
+.prose > p:not(.small), .prose > ul, .prose > ol {
+  margin: 0 0 1.375rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-size-serif);
+  line-height: 1.62;
+  color: var(--text-body);
 }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1rem; }
-.site-footer nav a { color: var(--text-secondary); }
-.site-footer .legal { font-size: 0.75rem; max-width: 46rem; margin: 0; }
 
-/* Stat cards: components/Stat.astro inside .stats */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 2rem 0; }
-.stat { background: var(--surface-1); border-radius: 10px; padding: 1rem 1.25rem 1.1rem; }
-.stat-label { color: var(--text-secondary); font-size: 0.875rem; margin: 0; }
+/* Footer */
+.site-footer { border-top: 1px solid var(--border); color: var(--text-secondary); font-size: 0.875rem; }
+.site-footer-inner { padding-block: 2rem 3rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-bottom: 1.25rem; }
+.site-footer nav a { color: var(--text-secondary); text-decoration: none; }
+.site-footer nav a:hover { color: var(--text-primary); text-decoration: underline; }
+.site-footer .legal { font-size: 0.75rem; line-height: 1.6; max-width: 46rem; margin: 0; }
+
+/* Numbers: components/Stat.astro inside .stats. No cards: a rule on top, the value in serif. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 2rem 3.5rem;
+  margin: clamp(2rem, 1rem + 3vw, 3.5rem) 0;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--border);
+}
+.stat { min-width: 0; }
+.stat-label { margin: 0; font-size: var(--text-size-ui); font-weight: 600; line-height: 1.4; color: var(--text-primary); }
 .stat-value {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  margin: 0.1rem 0 0;
-  font-variant-numeric: tabular-nums;
+  margin: 0.25rem 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 2rem + 2.2vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
-.stat-context { color: var(--text-secondary); font-size: 0.8125rem; margin: 0.15rem 0 0; }
+.stat-context { max-width: 470px; margin: 0.625rem 0 0; font-size: var(--text-size-ui); line-height: 1.55; color: var(--text-secondary); }
+/* The big number of a page (size="hero") */
+.stat-hero .stat-value {
+  margin-top: clamp(0.875rem, 0.6rem + 0.8vw, 1.125rem);
+  font-weight: 300;
+  font-size: clamp(6.5rem, 1rem + 11vw, 10.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.stat-hero .stat-context { margin-top: clamp(0.75rem, 0.5rem + 0.8vw, 1.125rem); }
+
+/* "In numbers": the big numbers first, a rule, then the rest, on the hexagon texture.
+   The heading right over the band becomes its label and shares the texture. */
+.stats-band {
+  --band-top: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem 3.5rem;
+  padding: var(--band-top) 0 clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--hex) 0 0 / 28px 48.5px repeat;
+}
+.stats-band > .stat-hero { order: -1; }
+.stats-band::before { content: ""; grid-column: 1 / -1; margin-top: 0.75rem; border-top: 1px solid var(--border); }
+@media (min-width: 720px) {
+  .stats-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+h2:has(+ .stats-band) {
+  --band-top: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+  --band-label-gap: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  margin-bottom: 0;
+  padding: var(--band-top) 0 var(--band-label-gap);
+  border-top: 1px solid var(--border);
+  background: var(--hex) 0 0 / 28px 48.5px repeat;
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+h2 + .stats-band {
+  --band-label-gap: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  /* continue the heading's texture: shift it up by the heading's height */
+  background-position: 0 calc(-1 * (var(--band-top) + 1.25rem + var(--band-label-gap)));
+}
 
 /* Charts */
 .chart { margin: 0.5rem 0; min-height: 120px; }
 .chart figure, .chart svg { margin: 0; max-width: 100%; }
-.chart svg { --plot-background: var(--surface-1); overflow: visible; }
+.chart svg { --plot-background: var(--surface-page); overflow: visible; }
 .caption { color: var(--text-secondary); font-size: 0.875rem; margin: 0.25rem 0 0; }
 
-/* Chart block: components/ChartBlock.astro */
+/* Chart block: components/ChartBlock.astro. A figure, not a card: gold rule on top,
+   title, subtitle, legend, the chart, then a rule and what the chart doesn't show. */
 .chart-block {
   display: grid;
-  gap: 0.5rem;
-  margin: 2rem 0;
-  padding: 1.25rem 1.5rem;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  margin: clamp(2rem, 1rem + 3vw, 3.5rem) 0;
+  padding-top: 0.875rem;
+  border-top: 2px solid var(--accent);
 }
-.chart-block > h2, .chart-block > h3 { margin: 0; }
-.chart-block .chart { margin: 0; }
-.chart-block .chart svg { --plot-background: var(--surface-page); }
-.chart-block-sub { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; }
+.chart-block > h2, .chart-block > h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.chart-block .chart { margin: 1.5rem 0 0; }
+.chart-block-table { margin-top: 1.5rem; }
+.chart-block-sub { max-width: 780px; margin: 0.625rem 0 0; font-size: var(--text-size-ui); line-height: 1.55; color: var(--text-secondary); }
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0.25rem 0 0;
+  gap: 0.375rem 1.25rem;
+  margin: 0.875rem 0 0;
   padding: 0;
   list-style: none;
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 .legend li { display: inline-flex; align-items: center; gap: 0.5rem; }
-.legend .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-.chart-block table { margin: 0.5rem 0 0; }
+.legend .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.chart-block table { margin: 0; }
 .chart-block-foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.75rem 1.5rem;
-  margin-top: 0.25rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--grid);
+  gap: 0.75rem 2rem;
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
 }
-.chart-block-caveat { margin: 0; color: var(--text-secondary); font-size: 0.875rem; max-width: 40rem; }
+.chart-block-caveat { flex: 1 1 320px; max-width: 760px; margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--text-secondary); }
 .chart-block-caveat b { color: var(--text-primary); font-weight: 600; }
 .chart-block-toggle {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--axis);
+  border-radius: 999px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font: 500 0.875rem/1.2 var(--font-text);
   white-space: nowrap;
   cursor: pointer;
 }
-.chart-block-toggle:hover { color: var(--text-primary); }
+.chart-block-toggle:hover { border-color: var(--text-secondary); }
 
 /* Tables */
-details { margin-top: 2.5rem; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1.25rem; }
+details { margin-top: 2.5rem; border-top: 1px solid var(--border); padding: 0.75rem 0; }
 summary { cursor: pointer; color: var(--text-secondary); }
-table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.9375rem; }
-th, td { text-align: left; padding: 0.375rem 0.75rem 0.375rem 0; border-bottom: 1px solid var(--grid); }
-th { color: var(--text-secondary); font-weight: 500; }
+table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; font-size: 0.875rem; }
+th, td { text-align: left; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--border); }
+th { color: var(--text-secondary); font-weight: 500; font-size: 0.8125rem; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A table on its own in the text (not the table view of a chart) gets room around it. */
+.table-scroll { margin-block: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+.chart-block-table .table-scroll { margin-block: 0; }
 
 /* Notes: components/Note.astro, or a plain .note paragraph */
 .note {
-  border-left: 2px solid var(--series-1);
-  padding: 0.25rem 0 0.25rem 1rem;
-  color: var(--text-secondary);
   max-width: 46rem;
+  margin: 2rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 2px solid var(--accent);
+  font-size: var(--text-size-ui);
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 .note-label, .note-body { margin: 0; }
-.note-label { color: var(--text-primary); font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; }
+.note-label { color: var(--text-primary); font-weight: 600; font-size: 0.875rem; margin-bottom: 0.375rem; }

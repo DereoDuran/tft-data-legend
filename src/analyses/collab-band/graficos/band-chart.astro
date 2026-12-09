@@ -1,0 +1,17 @@
+---
+/** The main chart of the Collab page: <!-- grafico: band-chart --> in texto.md. Charts.astro draws into it. */
+import ChartBlock from "../../../components/ChartBlock.astro";
+import DataTable from "../../../components/DataTable.astro";
+import { champs, byRatio, costLegend, champColumns } from "../numbers";
+---
+
+<ChartBlock
+  id="band-chart"
+  title="What happens to the boards that play each champion"
+  subtitle={`One dot per champion, the ${champs.length} that can be in a band, colored by cost. Across, how much more often it’s played in the band. Up, how much worse the boards that play it place. Each line is the 95% interval.`}
+  legend={costLegend}
+  description={`Scatter plot of ${champs.length} champions, with how much more often each one is played in the band across and the change in the average placement of its boards going up.`}
+>
+  <DataTable rows={byRatio} columns={champColumns} />
+  <Fragment slot="caveat">who plays the champion. Whether it’s in the band is drawn at random, but who picks it up because of that isn’t, so the change in avg placement mixes the champion with the players the band brings to it. Units sold before the end of the game don’t show up either.</Fragment>
+</ChartBlock>

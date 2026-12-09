@@ -1,13 +1,17 @@
 ---
 /**
  * The charts of the Collab analysis. Renders nothing: its script draws into the
- * ChartBlocks of src/pages/analyses/collab-band.mdx (ids "band-chart" and "bands-chart").
+ * ChartBlocks of graficos/ (ids "band-chart", "bands-chart" and "regulars-chart"),
+ * wherever texto.md places them. A chart whose line is not in the text is skipped.
  */
 ---
 
 <script>
   import * as Plot from "@observablehq/plot";
-  import { champs, champ, costBand, mostBump, leastBump, bands, mostBuilt, leastBuilt, names, signed, times, type Champ, type Band } from "./numbers";
+  import {
+    champs, champ, costBand, mostBump, leastBump, bands, mostBuilt, leastBuilt, names, signed, times,
+    cmpBoards, cmpBoardsAfter, cmpRegulars, cmpStrict, cmpSplit, regularsIfChampionWorse, type Champ, type Band,
+  } from "./numbers";
   import { count, pct } from "../../utils/analysis";
   import { mount, base, tip, gridY, axisX, axisY, type Theme } from "../../utils/plot-theme";
 
@@ -92,11 +96,11 @@
         }),
         Plot.text([{ x: xDomain[1], y: 0 }], {
           x: "x", y: "y", text: () => "same avg placement", textAnchor: "end", dx: -6, dy: 10,
-          fill: t.axis, fontSize: narrow ? 9 : 11, fontWeight: 500,
+          fill: t.muted, fontSize: narrow ? 9 : 11, fontWeight: 500,
         }),
         Plot.text([{ x: 1, y: yDomain[1] }], {
           x: "x", y: "y", text: () => "played the same", textAnchor: "start", dx: 6, dy: 8,
-          fill: t.axis, fontSize: narrow ? 9 : 11, fontWeight: 500,
+          fill: t.muted, fontSize: narrow ? 9 : 11, fontWeight: 500,
         }),
         Plot.ruleX(champs, { x: "ratio", y1: "low", y2: "high", stroke: t.axis, strokeWidth: 1 }),
         Plot.dot(champs, {
@@ -164,6 +168,105 @@
     });
   }
 
+  type Comparison = typeof cmpBoards;
+
+  function comparisonTip(c: Comparison) {
+    return [
+      `${c.name}: ${signed(c.change, 3)} (95% interval ${signed(c.low, 3)} to ${signed(c.high, 3)})`,
+      `${count(c.obs_in)} boards in the band, ${count(c.obs_out)} out`,
+    ].join("\n");
+  }
+
+  /**
+   * The boards against the regulars: one line per comparison, a dot at the change and the
+   * 95% interval, in two groups. Wide screens put the names left of the axis; narrow ones
+   * put each name over its line, with the value at the right edge. The dashed mark is where
+   * the regulars would sit if the band made the champion itself as much worse as its boards.
+   */
+  function regularsChart(width: number, t: Theme) {
+    const narrow = width < 560;
+    const groups = [
+      { label: "Boards with the champion", color: t.series[1], rows: [cmpBoards, cmpBoardsAfter] },
+      { label: "Its regulars", color: t.series[0], rows: [cmpRegulars, cmpStrict, cmpSplit] },
+    ];
+    // Vertical layout in px from the top, since the rows are not a scale.
+    const heads: { y: number; label: string }[] = [];
+    const rows: (Comparison & { y: number; color: string })[] = [];
+    let y = 4;
+    groups.forEach((g, i) => {
+      y += i === 0 ? 22 : narrow ? 36 : 54;
+      heads.push({ y, label: g.label.toUpperCase() });
+      g.rows.forEach((c, j) => {
+        y += j === 0 ? (narrow ? 42 : 28) : narrow ? 48 : 40;
+        rows.push({ ...c, y, color: g.color });
+        if (c === cmpRegulars && narrow) y += 16; // room for the dashed mark's note under it
+      });
+    });
+    const bottom = y + (narrow ? 18 : 24);
+    const marginBottom = 40;
+    const height = bottom + marginBottom;
+    const marginLeft = narrow ? 16 : 240;
+    const marginRight = narrow ? 16 : 72;
+    const step = narrow ? 0.04 : 0.02;
+    const lows = rows.map((c) => c.low);
+    const xDomain: [number, number] = [
+      Math.floor((Math.min(0, ...lows) - 1e-9) / step) * step,
+      Math.max(regularsIfChampionWorse, ...rows.map((c) => c.high)),
+    ];
+    const regular = rows.find((c) => c.test === cmpRegulars.test)!;
+    const nameAt = (c: { y: number }) => (narrow ? c.y - 13 : c.y);
+    const tick = (v: number) => (Math.abs(v) < 1e-9 ? "0" : signed(v, 2));
+    const svg = Plot.plot({
+      ...base(t),
+      width, height, marginLeft, marginRight, marginTop: 4, marginBottom,
+      x: { domain: xDomain },
+      y: { domain: [0, height], range: [0, height], axis: null },
+      marks: [
+        Plot.gridX({ stroke: t.grid, strokeOpacity: 1, ticks: ticks(xDomain, step) }),
+        Plot.ruleX([0], { stroke: t.axis, strokeWidth: 1.5 }),
+        axisX(t, {
+          ticks: ticks(xDomain, step), tickFormat: tick,
+          label: narrow ? "Avg placement change (right = worse)" : "Change in avg placement in the band (right = worse)",
+          labelAnchor: "center", labelArrow: "none", labelOffset: 36,
+        }),
+        Plot.text(heads, {
+          y: "y", text: "label", frameAnchor: "left", dx: narrow ? 0 : -marginLeft, textAnchor: "start",
+          fill: t.muted, fontSize: 11, fontWeight: 600, className: "regulars-group",
+          stroke: t.surface, strokeWidth: 3, paintOrder: "stroke",
+        }),
+        Plot.text(rows, {
+          y: nameAt, text: "name", frameAnchor: "left", dx: narrow ? 0 : -marginLeft, textAnchor: "start",
+          fill: t.text, fontSize: narrow ? 13 : 14, fontWeight: 500,
+          stroke: t.surface, strokeWidth: 3, paintOrder: "stroke",
+        }),
+        Plot.ruleX([regular], {
+          x: () => regularsIfChampionWorse, y1: (c: { y: number }) => c.y - 12, y2: (c: { y: number }) => c.y + 12,
+          stroke: t.muted, strokeWidth: 1.5, strokeDasharray: "3 3",
+        }),
+        Plot.text([regular], {
+          x: () => regularsIfChampionWorse, y: (c: { y: number }) => (narrow ? c.y + 25 : c.y),
+          dx: narrow ? 0 : 8, textAnchor: narrow ? "middle" : "start",
+          text: () => `${signed(regularsIfChampionWorse, 3)} if the champion itself got worse`,
+          fill: t.muted, fontSize: narrow ? 10 : 11, fontWeight: 500,
+          stroke: t.surface, strokeWidth: 3, paintOrder: "stroke",
+        }),
+        Plot.ruleY(rows, { y: "y", x1: "low", x2: "high", stroke: "color", strokeWidth: 3, strokeLinecap: "round" }),
+        Plot.dot(rows, {
+          x: "change", y: "y", r: narrow ? 5 : 6, fill: "color", stroke: t.surface, strokeWidth: 1,
+          title: comparisonTip, tip: tip(t),
+        }),
+        Plot.text(rows, narrow
+          ? { y: nameAt, text: (c: Comparison) => signed(c.change, 3), frameAnchor: "right", dx: marginRight, textAnchor: "end", fill: t.text, fontSize: 12, fontWeight: 600, fontVariant: "tabular-nums" }
+          : { x: "high", y: "y", text: (c: Comparison) => signed(c.change, 3), dx: 10, textAnchor: "start", fill: t.text, fontSize: 13, fontWeight: 600, fontVariant: "tabular-nums" }),
+      ],
+      color: { type: "identity" },
+    });
+    // Plot has no letter spacing option: the group labels get it here.
+    for (const el of svg.querySelectorAll<SVGTextElement>(".regulars-group text")) el.style.letterSpacing = "0.1em";
+    return svg;
+  }
+
   mount("band-chart", bandChart);
   mount("bands-chart", bandsChart);
+  mount("regulars-chart", regularsChart);
 </script>

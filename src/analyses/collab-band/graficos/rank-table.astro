@@ -1,0 +1,9 @@
+---
+/** The check by lobby rank: <!-- grafico: rank-table --> in texto.md. */
+import DataTable from "../../../components/DataTable.astro";
+import { rankSummary, rankColumns } from "../numbers";
+---
+
+<div id="rank-table">
+  <DataTable rows={rankSummary} columns={rankColumns} />
+</div>

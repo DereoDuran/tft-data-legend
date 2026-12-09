@@ -31,7 +31,7 @@ const repo = "https://github.com/DereoDuran/tft-data-legend";
     {/* Keep the site out of search engines until Riot approves the production key. */}
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#15131c" />
+    <meta name="theme-color" content="#08101e" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={faviconIco} sizes="any" />
@@ -43,30 +43,34 @@ const repo = "https://github.com/DereoDuran/tft-data-legend";
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <header class="site-header wrap">
-      <a href={url()} class="brand"><img src={logo} alt="TFT Data Legend" /></a>
-      <nav aria-label="Main">
-        {nav.map((item) => (
-          <a href={item.href} aria-current={here.startsWith(item.href) ? "page" : undefined}>{item.label}</a>
-        ))}
-      </nav>
+    <header class="site-header">
+      <div class="site-header-inner wrap">
+        <a href={url()} class="brand"><img src={logo} alt="TFT Data Legend" /></a>
+        <nav aria-label="Main">
+          {nav.map((item) => (
+            <a href={item.href} aria-current={here.startsWith(item.href) ? "page" : undefined}>{item.label}</a>
+          ))}
+        </nav>
+      </div>
     </header>
     <main class="wrap">
       <slot />
     </main>
-    <footer class="site-footer wrap">
-      <nav aria-label="Footer">
-        <a href={url("analyses/")}>Analyses</a>
-        <a href={url("data/")}>Data</a>
-        <a href={url("terms/")}>Terms of Use</a>
-        <a href={url("privacy/")}>Privacy Policy</a>
-        <a href={repo}>GitHub</a>
-      </nav>
-      <p class="legal">
-        TFT Data Legend isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or
-        anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
-        properties are trademarks or registered trademarks of Riot Games, Inc.
-      </p>
+    <footer class="site-footer">
+      <div class="site-footer-inner wrap">
+        <nav aria-label="Footer">
+          <a href={url("analyses/")}>Analyses</a>
+          <a href={url("data/")}>Data</a>
+          <a href={url("terms/")}>Terms of Use</a>
+          <a href={url("privacy/")}>Privacy Policy</a>
+          <a href={repo}>GitHub</a>
+        </nav>
+        <p class="legal">
+          TFT Data Legend isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or
+          anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
+          properties are trademarks or registered trademarks of Riot Games, Inc.
+        </p>
+      </div>
     </footer>
   </body>
 </html>

@@ -1,0 +1,16 @@
+---
+/** How much each band gets built: <!-- grafico: bands-chart --> in texto.md. Charts.astro draws into it. */
+import ChartBlock from "../../../components/ChartBlock.astro";
+import DataTable from "../../../components/DataTable.astro";
+import { bands, byBuilt, bandColumns } from "../numbers";
+---
+
+<ChartBlock
+  id="bands-chart"
+  title="How much each band gets built"
+  subtitle="One dot per band, with the most and the least built named. Across, the share of boards that would have had 3+ Collab in games where the band wasn’t drawn. Up, the share that do when it is. Both count Sona, and the two axes have different scales."
+  description={`Scatter plot of the ${bands.length} bands, with the natural fit across and the share of boards with 3 or more Collab going up.`}
+>
+  <DataTable rows={byBuilt} columns={bandColumns} />
+  <Fragment slot="caveat">why a band fits. The natural fit is measured in games that drew other bands, so part of it is other bands being built with the same champions. Games where more than one band fits count as a share of each.</Fragment>
+</ChartBlock>

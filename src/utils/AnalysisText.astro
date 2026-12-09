@@ -1,0 +1,31 @@
+---
+/**
+ * The body of an analysis written in Markdown (TFT-62): the folder's Charts.astro, then
+ * src/analyses/<slug>/texto.md with its values, charts and notes in place. texto.ts, in this
+ * folder, reads and checks the text. The page uses it as <AnalysisText slug="<slug>" />.
+ *
+ * It is called by the page and not by the layout on purpose. Imported by the layout, the chart
+ * components would join the imports of every analysis page, and Astro would reorder the CSS
+ * in the <head> of all of them, the final duel included.
+ */
+import Note from "../components/Note.astro";
+import { analysisText } from "./texto";
+
+interface Props {
+  /** The folder in src/analyses/, the same as the page's file name. */
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const text = await analysisText(slug);
+if (!text) throw new Error(`src/analyses/${slug}/texto.md not found, asked for by <AnalysisText slug="${slug}" />.`);
+const { Charts, parts } = text;
+---
+
+{Charts && <Charts />}
+{parts.map((part) => {
+  if (part.kind === "html") return <Fragment set:html={part.html} />;
+  if (part.kind === "note") return <Note label={part.label}><Fragment set:html={part.html} /></Note>;
+  const Grafico = part.component;
+  return <Grafico />;
+})}

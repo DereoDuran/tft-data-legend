@@ -40,25 +40,40 @@ const analyses = Object.entries(pages)
 </Base>
 
 <style>
-  .analysis-list { display: grid; gap: 1rem; margin: 2rem 0; padding: 0; list-style: none; }
+  /* A list between rules, no cards: serif title, the lede in italic, date and status in small caps. */
+  .analysis-list {
+    margin: clamp(2.5rem, 1.5rem + 3vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .analysis-list li { border-bottom: 1px solid var(--border); }
   .analysis-list a {
     display: block;
-    padding: 1.25rem 1.5rem;
-    background: var(--surface-1);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem) 0;
     color: inherit;
     text-decoration: none;
   }
-  .analysis-list a:hover { border-color: var(--axis); }
-  .analysis-list h2 { margin: 0 0 0.25rem; }
-  .analysis-list p { margin: 0.25rem 0 0; }
-  .analysis-tag {
-    margin-left: 0.75rem;
-    padding: 0 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--accent);
-    font-size: 0.75rem;
+  .analysis-list h2 {
+    max-width: 960px;
+    margin: 0;
+    font-size: clamp(1.625rem, 1rem + 2vw, 2.5rem);
+    line-height: 1.12;
   }
+  .analysis-list a:hover h2 { color: var(--accent); }
+  .analysis-list p { margin: 0.75rem 0 0; }
+  .analysis-list p.muted:not(.small) {
+    max-width: 640px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+    line-height: 1.4;
+  }
+  .analysis-list p.small {
+    font-size: clamp(0.6875rem, 0.65rem + 0.15vw, 0.75rem);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .analysis-tag { margin-left: 1.125rem; color: var(--accent); }
 </style>

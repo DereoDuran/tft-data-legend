@@ -54,39 +54,49 @@ const rawFile = `https://github.com/DereoDuran/tft-data-legend/blob/main/data/${
 </Base>
 
 <style>
+  /* The head: a kicker in small caps, a big serif title and the lede in italic, closed by a rule. */
+  .analysis-head {
+    padding-bottom: clamp(2rem, 1rem + 3.5vw, 4rem);
+    border-bottom: 1px solid var(--border);
+  }
   .analysis-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 1rem;
-    margin: 0 0 0.75rem;
+    gap: 0.25rem 1.125rem;
+    margin: 0 0 clamp(1.25rem, 0.8rem + 1.5vw, 2rem);
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: clamp(0.6875rem, 0.65rem + 0.15vw, 0.75rem);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
   }
-  .analysis-meta a { color: var(--text-secondary); }
-  .analysis-tag {
-    padding: 0 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--accent);
-    font-size: 0.75rem;
-    letter-spacing: 0.02em;
-  }
-  .analysis-head .lede { margin-bottom: 0; }
+  .analysis-meta a { color: var(--text-secondary); text-decoration: none; }
+  .analysis-meta a:hover { color: var(--text-primary); }
+  .analysis-tag { color: var(--accent); }
 
-  /* Text keeps a readable width; cards and charts take the full width. */
+  /* Running text in serif at a readable width; numbers, charts and tables take the full width. */
   .analysis-body > :global(p),
   .analysis-body > :global(ul),
-  .analysis-body > :global(ol) { max-width: 42rem; }
+  .analysis-body > :global(ol) {
+    max-width: var(--measure);
+    margin: 0 0 1.375rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-size-serif);
+    line-height: 1.62;
+    color: var(--text-body);
+  }
   .analysis-body > :global(ul) > :global(li),
   .analysis-body > :global(ol) > :global(li) { margin-bottom: 0.6rem; }
-  .analysis-body > :global(.note) { margin: 2rem 0; }
+  .analysis-body > :global(.note) { margin: 2.5rem 0; }
 
   .analysis-data {
-    margin-top: 3rem;
+    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
     padding-top: 0.5rem;
     border-top: 1px solid var(--border);
     color: var(--text-secondary);
+    font-size: var(--text-size-ui);
   }
+  .analysis-data h2 { margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
   .analysis-data p { max-width: 46rem; }
 </style>

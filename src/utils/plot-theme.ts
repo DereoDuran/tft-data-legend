@@ -14,7 +14,10 @@ export function theme() {
     muted: token("--text-secondary"),
     grid: token("--grid"),
     axis: token("--axis"),
-    surface: token("--surface-1"),
+    /** What the charts sit on: the outline of dots and the halo of labels. */
+    surface: token("--surface-page"),
+    /** Tooltips, a step above the page. */
+    raised: token("--surface-1"),
     font: token("--font-text"),
     series: [token("--series-1"), token("--series-2"), token("--series-3"), token("--series-4")],
     seriesMuted: token("--series-1-muted"),
@@ -30,7 +33,7 @@ export function base(t: Theme) {
 }
 
 /** Tooltip look, for the `tip` option of a mark. */
-export const tip = (t: Theme) => ({ fill: t.surface, stroke: t.axis });
+export const tip = (t: Theme) => ({ fill: t.raised, stroke: t.axis });
 
 export const gridY = (t: Theme, options: Plot.GridYOptions = {}) =>
   Plot.gridY({ stroke: t.grid, strokeOpacity: 1, ...options });

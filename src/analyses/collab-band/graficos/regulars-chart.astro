@@ -1,0 +1,24 @@
+---
+/**
+ * The boards against the regulars, with their 95% intervals: <!-- grafico: regulars-chart --> in texto.md.
+ * Charts.astro draws into it. Title, subtitle, legend and "What this doesn't show" are a draft (TFT-63).
+ */
+import ChartBlock from "../../../components/ChartBlock.astro";
+import DataTable from "../../../components/DataTable.astro";
+import { pct } from "../../../utils/analysis";
+import { champs, comparisons, comparisonColumns, cmpBoards, cmpRegulars } from "../numbers";
+---
+
+<ChartBlock
+  id="regulars-chart"
+  title="The boards it adds against the players who already play it"
+  subtitle={`Change in avg placement with the champion in the band, pooled over the ${champs.length} champions. Each line is the 95% interval. The dashed mark is where the regulars would sit if the band made the champion itself ${cmpBoards.change.toFixed(3)} places worse.`}
+  legend={[
+    { label: "Boards with the champion", color: "--series-2" },
+    { label: "Its regulars", color: "--series-1" },
+  ]}
+  description="Change in avg placement with the champion in the band, for the boards that play it and for its regulars, with 95% intervals."
+>
+  <DataTable rows={comparisons} columns={comparisonColumns} />
+  <Fragment slot="caveat">how strong the champion is. The boards and the regulars are different players, and the regulars have the champion on only about {pct(cmpRegulars.played_in)} of their boards in the band.</Fragment>
+</ChartBlock>

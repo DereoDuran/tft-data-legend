@@ -314,11 +314,11 @@ export const switchWords =
     : `switches to another band in ${pct(fact("deleted_board_other_band"), 1)}`;
 
 // ------------------------------------------------------------------ tables
-/** Unit cost groups of the dot colors: heat 3, 4 and 5 of the brand, as in the post image. */
+/** Unit cost groups of the dot colors: the cost ramp of global.css, dark to light. */
 export const costBands = [
-  { label: "1 or 2", min: 1, max: 2, color: "--heat-3" },
-  { label: "3 or 4", min: 3, max: 4, color: "--heat-4" },
-  { label: "5", min: 5, max: 5, color: "--heat-5" },
+  { label: "1 or 2", min: 1, max: 2, color: "--cost-1" },
+  { label: "3 or 4", min: 3, max: 4, color: "--cost-2" },
+  { label: "5", min: 5, max: 5, color: "--cost-3" },
 ];
 export const costBand = (cost: number) => costBands.find((b) => cost >= b.min && cost <= b.max)!;
 export const costLegend = costBands.map((b) => ({ label: `${b.label} cost`, color: b.color }));
