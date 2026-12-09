@@ -45,3 +45,10 @@ export function shortDateTime(iso: string): string {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC",
   }) + " UTC";
 }
+
+/** "15:11 UTC" */
+export function shortTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-US", {
+    hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC",
+  }) + " UTC";
+}

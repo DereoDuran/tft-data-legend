@@ -1,0 +1,63 @@
+---
+/**
+ * A chart with everything around it, in a card: title, subtitle with the unit,
+ * legend, the chart, what the number does not show, and a button that swaps
+ * the chart for its table. The brand rule: every chart has a legend and says
+ * what the number does not show.
+ *
+ * The page draws the chart into the element with this `id` (see utils/plot-theme.ts).
+ * Default slot: the table view, usually one <table>.
+ * Slot "caveat": the text after "What this doesn't show:".
+ */
+interface LegendItem {
+  label: string;
+  /** A color token from global.css, such as "--series-1". */
+  color: string;
+}
+
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  legend?: LegendItem[];
+  /** Short description of the chart for screen readers. */
+  description: string;
+}
+
+const { id, title, subtitle, legend = [], description } = Astro.props;
+const hasCaveat = Astro.slots.has("caveat");
+---
+
+<section class="chart-block" aria-labelledby={`${id}-title`} data-chart-block>
+  <h2 id={`${id}-title`}>{title}</h2>
+  {subtitle && <p class="chart-block-sub">{subtitle}</p>}
+  {legend.length > 0 && (
+    <ul class="legend" data-chart-part>
+      {legend.map((item) => (
+        <li><span class="swatch" style={`background: var(${item.color})`} aria-hidden="true"></span>{item.label}</li>
+      ))}
+    </ul>
+  )}
+  <div class="chart" id={id} role="img" aria-label={`${description} The values are in the table view.`} data-chart-part></div>
+  <div class="chart-block-table" id={`${id}-table`} hidden data-table-part>
+    <slot />
+  </div>
+  <div class="chart-block-foot">
+    {hasCaveat ? <p class="chart-block-caveat"><b>What this doesn't show:</b> <slot name="caveat" /></p> : <span></span>}
+    <button type="button" class="chart-block-toggle" aria-pressed="false" aria-controls={`${id}-table`}>Show as table</button>
+  </div>
+</section>
+
+<script>
+  for (const block of document.querySelectorAll<HTMLElement>("[data-chart-block]")) {
+    const button = block.querySelector<HTMLButtonElement>(".chart-block-toggle");
+    if (!button) continue;
+    button.addEventListener("click", () => {
+      const showTable = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(showTable));
+      button.textContent = showTable ? "Show as chart" : "Show as table";
+      for (const part of block.querySelectorAll<HTMLElement>("[data-chart-part]")) part.hidden = showTable;
+      for (const part of block.querySelectorAll<HTMLElement>("[data-table-part]")) part.hidden = !showTable;
+    });
+  }
+</script>

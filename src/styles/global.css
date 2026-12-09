@@ -1,33 +1,72 @@
 /*
-  Dark only, by design (no light mode). Colors come from the brand files in
-  src/static/brand/. The full design system is a later task (TFT-38).
+  TFT Data Legend theme (TFT-38). Dark only, by design: there is no light mode.
+  Colors and type come from the brand identity (src/static/brand/):
+  Space Grotesk for headings, Inter for everything else, tabular figures for numbers.
+  Fonts are served by the site itself (src/static/fonts/, SIL Open Font License),
+  so a page view makes no request to a third party.
   --series-1 and --series-1-muted were checked for contrast and lightness
-  against --surface-page.
+  against --surface-page and --surface-1.
 */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../static/fonts/inter-latin-wght.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("../static/fonts/space-grotesk-latin-wght.woff2") format("woff2");
+}
+
 :root {
   color-scheme: dark;
+
+  /* Surfaces and text */
   --surface-page: #15131c;
   --surface-1: #1d1a26;
   --text-primary: #f2ece1;
   --text-secondary: #a39db0;
   --accent: #97e5d6;
-  --series-1: #2ba596;
-  --series-1-muted: #1e5e55;
   --grid: #2a2733;
   --axis: #4a4656;
   --border: rgba(255, 255, 255, 0.1);
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Chart series, validated for color vision deficiency on the dark background */
+  --series-1: #24a596;
+  --series-1-muted: #1e5e55;
+  --series-2: #e07f1c;
+  --series-3: #e24b7e;
+  --series-4: #9474e6;
+
+  /* Heat scale of the symbol: legends and heat maps, dark to light */
+  --heat-0: #1f2430;
+  --heat-1: #1b3a3a;
+  --heat-2: #1e5a52;
+  --heat-3: #22806c;
+  --heat-4: #2ba596;
+  --heat-5: #8fe3d3;
+
+  /* Type */
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; /* read by chart code */
+
   --width: 960px;
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html { background: var(--surface-page); }
 
 body {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -35,10 +74,18 @@ body {
 
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-h1, h2, h3 { line-height: 1.25; font-weight: 650; }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
 h1 { font-size: 2rem; margin: 0 0 1rem; }
 h2 { font-size: 1.25rem; margin: 2.5rem 0 0.75rem; }
+h3 { font-size: 1.125rem; margin: 2rem 0 0.5rem; }
 
 .wrap { max-width: var(--width); margin: 0 auto; padding-inline: 1.25rem; }
 
@@ -60,6 +107,7 @@ main { padding-block: 2.5rem 4rem; }
 .lede { font-size: 1.125rem; color: var(--text-secondary); max-width: 40rem; }
 .muted { color: var(--text-secondary); }
 .small { font-size: 0.875rem; }
+.prose { max-width: 42rem; }
 
 .site-footer {
   border-top: 1px solid var(--border);
@@ -71,11 +119,19 @@ main { padding-block: 2.5rem 4rem; }
 .site-footer nav a { color: var(--text-secondary); }
 .site-footer .legal { font-size: 0.75rem; max-width: 46rem; margin: 0; }
 
-/* Stat tiles */
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 2rem 0; }
-.kpi { border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; }
-.kpi .label { color: var(--text-secondary); font-size: 0.875rem; margin: 0; }
-.kpi .value { font-size: 1.5rem; font-weight: 600; margin: 0.25rem 0 0; }
+/* Stat cards: components/Stat.astro inside .stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 2rem 0; }
+.stat { background: var(--surface-1); border-radius: 10px; padding: 1rem 1.25rem 1.1rem; }
+.stat-label { color: var(--text-secondary); font-size: 0.875rem; margin: 0; }
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0.1rem 0 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stat-context { color: var(--text-secondary); font-size: 0.8125rem; margin: 0.15rem 0 0; }
 
 /* Charts */
 .chart { margin: 0.5rem 0; min-height: 120px; }
@@ -83,19 +139,72 @@ main { padding-block: 2.5rem 4rem; }
 .chart svg { --plot-background: var(--surface-1); overflow: visible; }
 .caption { color: var(--text-secondary); font-size: 0.875rem; margin: 0.25rem 0 0; }
 
+/* Chart block: components/ChartBlock.astro */
+.chart-block {
+  display: grid;
+  gap: 0.5rem;
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.chart-block > h2, .chart-block > h3 { margin: 0; }
+.chart-block .chart { margin: 0; }
+.chart-block .chart svg { --plot-background: var(--surface-page); }
+.chart-block-sub { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+.legend li { display: inline-flex; align-items: center; gap: 0.5rem; }
+.legend .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.chart-block table { margin: 0.5rem 0 0; }
+.chart-block-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--grid);
+}
+.chart-block-caveat { margin: 0; color: var(--text-secondary); font-size: 0.875rem; max-width: 40rem; }
+.chart-block-caveat b { color: var(--text-primary); font-weight: 600; }
+.chart-block-toggle {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 500 0.875rem/1.2 var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chart-block-toggle:hover { color: var(--text-primary); }
+
 /* Tables */
 details { margin-top: 2.5rem; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1.25rem; }
 summary { cursor: pointer; color: var(--text-secondary); }
 table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.9375rem; }
 th, td { text-align: left; padding: 0.375rem 0.75rem 0.375rem 0; border-bottom: 1px solid var(--grid); }
 th { color: var(--text-secondary); font-weight: 500; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* Notes: components/Note.astro, or a plain .note paragraph */
 .note {
   border-left: 2px solid var(--series-1);
   padding: 0.25rem 0 0.25rem 1rem;
   color: var(--text-secondary);
   max-width: 46rem;
 }
-
-.prose { max-width: 42rem; }
+.note-label, .note-body { margin: 0; }
+.note-label { color: var(--text-primary); font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; }

@@ -1,0 +1,11 @@
+About this data
+
+The aggregated statistics in this folder are derived from game data provided
+by the Riot Games API. Under the Riot Games API Terms, that game data belongs
+to Riot Games, Inc., so these files are not covered by the MIT License of this
+repository and carry no open data license.
+
+You're welcome to cite them with a link to
+https://github.com/DereoDuran/tft-data-legend.
+
+Raw match data and individual player data are never published here.

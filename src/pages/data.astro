@@ -1,7 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import Stat from "../components/Stat.astro";
+import ChartBlock from "../components/ChartBlock.astro";
+import Note from "../components/Note.astro";
 import {
-  byDay, byPlatform, total, generatedAt, sampling, count, shortDate, dayRange, shortDateTime,
+  byDay, byPlatform, total, generatedAt, sampling, count, shortDate, shortTime, dayRange,
 } from "../utils/coverage";
 import { platformName } from "../utils/platforms";
 
@@ -9,7 +12,12 @@ const first = byDay[0];
 const last = byDay[byDay.length - 1];
 const partial = byDay.find((d) => d.partial);
 const year = last.day.slice(0, 4);
+const period = dayRange(first.day, last.day);
 const dataFile = "https://github.com/DereoDuran/tft-data-legend/blob/main/data/coverage.json";
+const dayLegend = [
+  { label: "Full day", color: "--series-1" },
+  ...(partial ? [{ label: "Still being collected", color: "--series-1-muted" }] : []),
+];
 ---
 
 <Base title="The data" description="What is in the TFT Data Legend match collection.">
@@ -19,25 +27,20 @@ const dataFile = "https://github.com/DereoDuran/tft-data-legend/blob/main/data/c
     shows what is in the collection, so the sample can be judged before any statistic built on it.
   </p>
 
-  <div class="kpis">
-    <div class="kpi"><p class="label">Ranked matches</p><p class="value">{count.format(total)}</p></div>
-    <div class="kpi"><p class="label">Match days, {year} (UTC)</p><p class="value">{dayRange(first.day, last.day)}</p></div>
-    <div class="kpi"><p class="label">Platforms</p><p class="value">{byPlatform.length}</p></div>
-    <div class="kpi"><p class="label">Updated</p><p class="value">{shortDateTime(generatedAt)}</p></div>
+  <div class="stats">
+    <Stat label="Ranked matches" value={count.format(total)} context="Set 19, ranked queue" />
+    <Stat label="Match days" value={period} context={`UTC, ${year}`} />
+    <Stat label="Platforms" value={String(byPlatform.length)} context="on 4 regional routes" />
+    <Stat label="Updated" value={shortDate(generatedAt.slice(0, 10))} context={shortTime(generatedAt)} />
   </div>
 
-  <h2>Matches per day</h2>
-  <div class="chart" id="chart-day" role="img" aria-label="Column chart of ranked matches per UTC day. Values are in the table view below."></div>
-  {partial && <p class="caption">{shortDate(partial.day)} was still being collected when this page was updated.</p>}
-
-  <h2>Matches by platform</h2>
-  <div class="chart" id="chart-platform" role="img" aria-label="Bar chart of ranked matches by platform, largest first. Values are in the table view below."></div>
-
-  <h2>How the sample is made</h2>
-  <p class="note">{sampling}</p>
-
-  <details>
-    <summary>Table view</summary>
+  <ChartBlock
+    id="chart-day"
+    title="Matches per day"
+    subtitle="Ranked Set 19 matches collected, by UTC day"
+    legend={dayLegend}
+    description="Column chart of ranked matches per UTC day."
+  >
     <table>
       <thead><tr><th>Day (UTC)</th><th class="num">Matches</th></tr></thead>
       <tbody>
@@ -46,6 +49,18 @@ const dataFile = "https://github.com/DereoDuran/tft-data-legend/blob/main/data/c
         ))}
       </tbody>
     </table>
+    <Fragment slot="caveat">
+      how many matches were played in total. It counts what the collector picked up, at about the same pace on
+      each regional route.
+    </Fragment>
+  </ChartBlock>
+
+  <ChartBlock
+    id="chart-platform"
+    title="Matches by platform"
+    subtitle={`Ranked Set 19 matches collected, by platform, ${period}`}
+    description="Bar chart of ranked matches by platform, largest first."
+  >
     <table>
       <thead><tr><th>Platform</th><th>Code</th><th class="num">Matches</th></tr></thead>
       <tbody>
@@ -54,20 +69,25 @@ const dataFile = "https://github.com/DereoDuran/tft-data-legend/blob/main/data/c
         ))}
       </tbody>
     </table>
-    <p class="small muted">Raw file: <a href={dataFile}>data/coverage.json</a></p>
-  </details>
+    <Fragment slot="caveat">
+      how big each server is. Each regional route gets about the same collection capacity, so the mix of platforms
+      follows the routes, not the player base.
+    </Fragment>
+  </ChartBlock>
+
+  <Note label="How the sample is made">{sampling}</Note>
+  <p class="small muted">Raw file: <a href={dataFile}>data/coverage.json</a></p>
 </Base>
 
 <script>
   import * as Plot from "@observablehq/plot";
   import { byDay, byPlatform, count, compact, shortDate } from "../utils/coverage";
   import { platformName } from "../utils/platforms";
+  import { mount, base, tip, gridY, axisY, axisX, baselineY, baselineX, type Theme } from "../utils/plot-theme";
 
-  const css = getComputedStyle(document.documentElement);
-  const color = (name: string) => css.getPropertyValue(name).trim();
   const BAR = 24; // thickest a bar gets, in px
 
-  function dayChart(width: number) {
+  function dayChart(width: number, t: Theme) {
     const marginLeft = 48;
     const marginRight = 8;
     const band = (width - marginLeft - marginRight) / byDay.length;
@@ -77,65 +97,53 @@ const dataFile = "https://github.com/DereoDuran/tft-data-legend/blob/main/data/c
       Plot.barY(data, {
         x: "day", y: "matches", fill, insetLeft: inset, insetRight: inset, ry2: 4,
         title: (d) => `${count.format(d.matches)} matches\n${shortDate(d.day)}${d.partial ? " (partial)" : ""}`,
-        tip: { fill: color("--surface-1"), stroke: color("--axis") },
+        tip: tip(t),
       });
     return Plot.plot({
+      ...base(t),
       width, height: 260, marginLeft, marginRight, marginBottom: narrow ? 44 : 32,
-      style: { color: color("--text-primary"), fontFamily: color("--font-sans"), fontSize: "12px", background: "transparent" },
       x: { type: "band", domain: byDay.map((d) => d.day), padding: 0 },
       y: { nice: true },
       marks: [
-        Plot.gridY({ stroke: color("--grid"), strokeOpacity: 1, tickFormat: compact.format }),
-        Plot.axisY({ color: color("--text-secondary"), tickSize: 0, tickFormat: (v) => compact.format(v), label: null }),
-        Plot.axisX({
-          color: color("--text-secondary"), tickSize: 0, labelAnchor: "left", labelArrow: "none",
+        gridY(t),
+        axisY(t, { tickFormat: (v) => compact.format(v) }),
+        axisX(t, {
+          labelAnchor: "left", labelArrow: "none",
           tickFormat: narrow ? (d: string) => String(Number(d.slice(8))) : shortDate,
           label: narrow ? "Day of the month (UTC)" : null,
         }),
-        bar(byDay.filter((d) => !d.partial), color("--series-1")),
-        bar(byDay.filter((d) => d.partial), color("--series-1-muted")),
+        bar(byDay.filter((d) => !d.partial), t.series[0]),
+        bar(byDay.filter((d) => d.partial), t.seriesMuted),
         Plot.text(byDay.filter((d) => d.partial), {
-          x: "day", y: "matches", text: () => "partial", dy: -10, fill: color("--text-secondary"),
+          x: "day", y: "matches", text: () => "partial", dy: -10, fill: t.muted,
         }),
-        Plot.ruleY([0], { stroke: color("--axis") }),
+        baselineY(t),
       ],
     });
   }
 
-  function platformChart(width: number) {
+  function platformChart(width: number, t: Theme) {
     const row = 30;
     const inset = (row - 18) / 2;
+    const narrow = width < 480; // long server names crowd the bars: show the code
     return Plot.plot({
-      width, height: byPlatform.length * row + 8, marginLeft: 168, marginRight: 72, marginTop: 4, marginBottom: 4,
-      style: { color: color("--text-primary"), fontFamily: color("--font-sans"), fontSize: "12px", background: "transparent" },
+      ...base(t),
+      width, height: byPlatform.length * row + 8, marginLeft: narrow ? 48 : 168, marginRight: 72, marginTop: 4, marginBottom: 4,
       x: { axis: null },
       y: { domain: byPlatform.map((p) => p.platform), padding: 0 },
       marks: [
-        Plot.axisY({ color: color("--text-secondary"), tickSize: 0, tickFormat: platformName, label: null }),
+        axisY(t, { tickFormat: narrow ? (c: string) => c : platformName }),
         Plot.barX(byPlatform, {
-          x: "matches", y: "platform", fill: color("--series-1"), insetTop: inset, insetBottom: inset, rx2: 4,
+          x: "matches", y: "platform", fill: t.series[0], insetTop: inset, insetBottom: inset, rx2: 4,
           title: (d) => `${count.format(d.matches)} matches\n${platformName(d.platform)} (${d.platform})`,
-          tip: { fill: color("--surface-1"), stroke: color("--axis") },
+          tip: tip(t),
         }),
         Plot.text(byPlatform, {
-          x: "matches", y: "platform", text: (d) => count.format(d.matches), textAnchor: "start", dx: 6,
-          fill: color("--text-primary"),
+          x: "matches", y: "platform", text: (d) => count.format(d.matches), textAnchor: "start", dx: 6, fill: t.text,
         }),
-        Plot.ruleX([0], { stroke: color("--axis") }),
+        baselineX(t),
       ],
     });
-  }
-
-  function mount(id: string, draw: (width: number) => Element) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    let last = 0;
-    new ResizeObserver(() => {
-      const width = Math.floor(el.clientWidth);
-      if (width === last || width === 0) return;
-      last = width;
-      el.replaceChildren(draw(width));
-    }).observe(el);
   }
 
   mount("chart-day", dayChart);

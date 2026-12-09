@@ -1,0 +1,13 @@
+---
+/** Note with an optional label, such as "How the sample is made". */
+interface Props {
+  label?: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="note">
+  {label && <p class="note-label">{label}</p>}
+  <p class="note-body"><slot /></p>
+</div>

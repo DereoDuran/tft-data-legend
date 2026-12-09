@@ -1,0 +1,20 @@
+---
+/**
+ * Stat card: a label, one value and an optional line of context.
+ * Put the cards inside <div class="stats">. Keep the value short (it does not
+ * wrap) and move the rest to the context line, as in "Dec 8" over "15:11 UTC".
+ */
+interface Props {
+  label: string;
+  value: string;
+  context?: string;
+}
+
+const { label, value, context } = Astro.props;
+---
+
+<div class="stat">
+  <p class="stat-label">{label}</p>
+  <p class="stat-value">{value}</p>
+  {context && <p class="stat-context">{context}</p>}
+</div>

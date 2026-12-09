@@ -35,6 +35,12 @@ Everything here follows Riot's developer policies, which ask third-party tools t
 
 Created and maintained by [Dereo](https://www.reddit.com/user/atDereooo), with AI as a partner, not a replacement. The goal is to understand more, not to outsource understanding. AI can help explore ideas, write code and investigate problems, but the questions, reasoning and validation remain human responsibilities.
 
+## License
+
+- Code: [MIT](LICENSE).
+- Aggregated data in `data/`: derived from the Riot Games API and not covered by the MIT License. See [data/NOTICE](data/NOTICE).
+- The TFT Data Legend name and logo (`src/static/brand/`) are not covered by the MIT License.
+
 ---
 
 <sub>TFT Data Legend isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</sub>
